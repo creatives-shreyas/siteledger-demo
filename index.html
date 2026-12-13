@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site operations dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#161412);--side:light-dark(#efebe5,#1f1c19);--card:light-dark(#ffffff,#211e1b);--line:light-dark(#e2ddd5,#36312c);
+--ink:light-dark(#1d1b19,#f2eee8);--mute:light-dark(#6b645c,#a8a097);--acc:#e8590c;--acc2:light-dark(#fff1e8,#3a2414);
+--ok:light-dark(#1f7a4d,#5ccf93);--okb:light-dark(#e6f4ec,#163024);--bad:light-dark(#c2261b,#ff7b70);--badb:light-dark(#fdecea,#3b1916);--warn:light-dark(#9a6400,#f0bd4f);--warnb:light-dark(#fff6dc,#352a10);--steel:light-dark(#3d5a73,#8fb0cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+aside{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;font-weight:800;font-size:18px}
+.brand svg{flex:none}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;min-height:40px}
+nav a:hover{background:var(--line)}
+nav a.on{background:var(--acc);color:#fff}
+nav a .n{margin-left:auto;font-size:12px;background:var(--badb);color:var(--bad);border-radius:10px;padding:0 7px;font-weight:700}
+nav a.on .n{background:#fff;color:var(--acc)}
+nav .grp{font-size:13px;color:var(--mute);padding:14px 10px 4px}
+main{padding:0 clamp(16px,3vw,36px) 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:22px;position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.05;font-weight:800}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;min-height:40px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=text],input[type=number]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;min-height:40px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.hot{background:var(--acc);color:#fff;border-color:var(--acc)}.kpi.hot span{color:#ffe3d1}
+.kpi small{display:block;font-size:13px;margin-top:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{margin:0 0 12px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.card h2 small{font-weight:500;color:var(--mute);font-size:13px}
+.row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 52px;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--steel);border-radius:6px}
+.bar i.a{background:var(--acc)}.bar i.r{background:var(--bad)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.t-ok{background:var(--okb);color:var(--ok)}.t-bad{background:var(--badb);color:var(--bad)}.t-warn{background:var(--warnb);color:var(--warn)}.t-st{background:var(--acc2);color:var(--acc)}.t-n{background:var(--line);color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--side)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed li:last-child{border:0}
+.feed time{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.photo{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.photo .img{position:relative;aspect-ratio:4/3;background:#d9d2c7}
+.photo svg{width:100%;height:100%;display:block}
+.stamp{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:12px;line-height:1.35;padding:6px 8px}
+.photo .meta{padding:10px 12px;font-size:14px}
+.photo .meta b{display:block}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--side);border-radius:12px;padding:10px}
+.col h3{margin:4px 4px 10px;font-size:15px;display:flex;justify-content:space-between}
+.task{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.task b{display:block;margin-bottom:4px}
+.task .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute);font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.flow span{background:var(--side);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600}
+.flow i{color:var(--acc);font-style:normal;font-weight:800}
+.phone{width:300px;max-width:100%;margin:0 auto;border:10px solid #1d1b19;border-radius:36px;background:var(--bg);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.phone .bar0{background:#1d1b19;color:#fff;font-size:12px;padding:4px 14px 8px;display:flex;justify-content:space-between}
+.phone .pc{padding:14px}
+.phone h4{margin:0 0 2px;font-size:18px}
+.big{display:block;width:100%;min-height:52px;border-radius:12px;border:0;font-weight:700;font-size:16px;margin-top:10px;cursor:pointer}
+.big.o{background:var(--acc);color:#fff}.big.g{background:var(--side);border:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.perm td{text-align:center}.perm td:first-child{text-align:left}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok)}.dot.no{background:var(--line)}.dot.v{background:var(--warn)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border-radius:16px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.modal label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.modal select,.modal input{width:100%}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute);font-size:14px;margin-top:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;display:none;z-index:30}
+.menu{display:none}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.subtabs button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 14px;min-height:36px;cursor:pointer;font-weight:600}
+.subtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.report{max-width:760px}
+.report h3{font-size:22px;margin:0 0 4px}
+@media(max-width:980px){.grid2,.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}aside{position:fixed;left:0;top:0;z-index:15;width:250px;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}.menu{display:inline-flex}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,110px) minmax(0,1fr) 44px}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside id="side">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="8" fill="#e8590c"/><path d="M7 21h16M9 21V12l6-4 6 4v9M13 21v-5h4v5" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>SiteLedger</div>
+  <nav id="nav"></nav>
+</aside>
+<main>
+  <header>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn menu" id="menuBtn" aria-label="Open menu">Menu</button>
+      <div><h1 id="title">Overview</h1><p id="sub"></p></div>
+    </div>
+    <div class="tools">
+      <div class="seg" id="roles" role="group" aria-label="View as role"></div>
+      <button class="btn p" id="addBtn">+ Add new</button>
+    </div>
+  </header>
+  <div id="view"></div>
+  <p class="note">All names, sites, figures and photos in this prototype are sample data.</p>
+</main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box">
+    <h2 id="mTitle" style="margin:0 0 4px">Add new</h2>
+    <p class="note" style="margin:0 0 8px">Every entry is saved with the user, time and GPS location. Photo entries use the live camera only, so gallery uploads are blocked.</p>
+    <label for="mType">What are you adding?</label>
+    <select id="mType"></select>
+    <div id="mFields"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+      <button class="btn" id="mCancel">Cancel</button><button class="btn p" id="mSave">Save entry</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const inr=n=>'₹'+(n>=1e7?(n/1e7).toFixed(2)+' Cr':n>=1e5?(n/1e5).toFixed(1)+' L':n.toLocaleString('en-IN'));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const sites=[
+ {id:'S01',name:'Shanti Nagar Villa',type:'Construction',loc:'Plot 14, Shanti Nagar',prog:68,budget:8500000,spent:6120000,sup:'Ramesh Yadav',eng:'Anil Verma',lab:34,present:31,stage:'Slab, 2nd floor'},
+ {id:'S02',name:'Green Park Apartments B',type:'Construction',loc:'Sector 9, Green Park',prog:42,budget:24000000,spent:11300000,sup:'Suresh Patel',eng:'Anil Verma',lab:58,present:52,stage:'Columns, 4th floor'},
+ {id:'S03',name:'Mehta Residence Interiors',type:'Interior',loc:'Flat 702, Lake View',prog:81,budget:1850000,spent:1640000,sup:'Pooja Sharma',eng:'Neha Joshi',lab:9,present:9,stage:'Modular kitchen fit-out'},
+ {id:'S04',name:'Highway Showroom',type:'Construction',loc:'NH bypass, Km 12',prog:23,budget:6200000,spent:1580000,sup:'Vikram Singh',eng:'Rahul Mishra',lab:27,present:19,stage:'Foundation'},
+ {id:'S05',name:'City Clinic Fit-out',type:'Interior',loc:'2nd floor, Civil Lines',prog:55,budget:3200000,spent:1990000,sup:'Pooja Sharma',eng:'Neha Joshi',lab:14,present:13,stage:'False ceiling'},
+ {id:'S06',name:'Riverside Bungalow',type:'Construction',loc:'Riverside Road',prog:91,budget:7400000,spent:7380000,sup:'Ramesh Yadav',eng:'Rahul Mishra',lab:18,present:17,stage:'Painting, exterior'},
+ {id:'S07',name:'Sunrise School Block C',type:'Construction',loc:'Sunrise Campus',prog:35,budget:15600000,spent:6050000,sup:'Manoj Tiwari',eng:'Anil Verma',lab:46,present:40,stage:'Brickwork, ground floor'},
+ {id:'S08',name:'Corporate Office Interiors',type:'Interior',loc:'Tower A, 5th floor',prog:12,budget:5600000,spent:540000,sup:'Kavita Rao',eng:'Neha Joshi',lab:11,present:10,stage:'Site measurement, demolition'},
+ {id:'S09',name:'Gupta Duplex',type:'Construction',loc:'Plot 7, Ashok Vihar',prog:60,budget:6900000,spent:4700000,sup:'Suresh Patel',eng:'Rahul Mishra',lab:24,present:22,stage:'Plaster, internal'},
+ {id:'S10',name:'Café Interiors, Mall Road',type:'Interior',loc:'Mall Road',prog:74,budget:1250000,spent:980000,sup:'Kavita Rao',eng:'Neha Joshi',lab:7,present:7,stage:'Lighting and furniture'},
+ {id:'S11',name:'Warehouse Shed',type:'Construction',loc:'Industrial Area Ph-2',prog:48,budget:9800000,spent:5200000,sup:'Vikram Singh',eng:'Rahul Mishra',lab:21,present:20,stage:'Steel structure'},
+ {id:'S12',name:'Farmhouse Boundary and Gate',type:'Construction',loc:'Village Road',prog:88,budget:1400000,spent:1210000,sup:'Manoj Tiwari',eng:'Anil Verma',lab:8,present:6,stage:'Gate fabrication'}
+];
+const sname=id=>sites.find(s=>s.id===id).name;
+
+const photos=[
+ {t:'09:02',d:'Today',site:'S01',by:'Ramesh Yadav',kind:'Day start selfie',g:'25.4358, 81.8463',ok:true,scene:'selfie'},
+ {t:'09:40',d:'Today',site:'S01',by:'Ramesh Yadav',kind:'Sand truck arrival, 1 of 3 (UP70 AT 4471)',g:'25.4359, 81.8461',ok:true,scene:'truck'},
+ {t:'11:15',d:'Today',site:'S02',by:'Suresh Patel',kind:'Column shuttering, 4th floor',g:'25.4412, 81.8530',ok:true,scene:'wall'},
+ {t:'13:00',d:'Today',site:'S01',by:'Ramesh Yadav',kind:'Lunch break start',g:'25.4358, 81.8462',ok:true,scene:'selfie'},
+ {t:'13:22',d:'Today',site:'S04',by:'Vikram Singh',kind:'Diesel bill, JCB, ₹6,400',g:'25.4790, 81.8012',ok:false,scene:'bill'},
+ {t:'15:01',d:'Today',site:'S01',by:'Ramesh Yadav',kind:'Work resumed after break',g:'25.4358, 81.8463',ok:true,scene:'selfie'},
+ {t:'15:30',d:'Today',site:'S03',by:'Pooja Sharma',kind:'Kitchen cabinets installed',g:'25.4501, 81.8399',ok:true,scene:'interior'},
+ {t:'16:45',d:'Today',site:'S07',by:'Manoj Tiwari',kind:'Cement delivery, 120 bags',g:'25.4210, 81.8701',ok:true,scene:'truck'}
+];
+const scene=k=>({
+ selfie:'<rect width="200" height="150" fill="#c9d6df"/><rect y="105" width="200" height="45" fill="#a99f92"/><rect x="120" y="40" width="60" height="70" fill="#b9b1a5"/><circle cx="80" cy="62" r="22" fill="#8a5a3c"/><path d="M38 150c4-34 22-50 42-50s38 16 42 50z" fill="#e8590c"/><path d="M56 52c4-16 44-16 48 0z" fill="#f6c343"/>',
+ truck:'<rect width="200" height="150" fill="#cfe0ea"/><rect y="110" width="200" height="40" fill="#b8a98f"/><rect x="30" y="62" width="100" height="44" fill="#3d5a73"/><path d="M36 62l14-18h70l10 18z" fill="#d9b26a"/><rect x="130" y="72" width="38" height="34" fill="#e8590c"/><rect x="138" y="78" width="20" height="12" fill="#cfe0ea"/><circle cx="56" cy="110" r="11" fill="#1d1b19"/><circle cx="150" cy="110" r="11" fill="#1d1b19"/>',
+ wall:'<rect width="200" height="150" fill="#d7e3ea"/><rect x="20" y="30" width="160" height="120" fill="#a8a196"/><g fill="#8d867b"><rect x="40" y="30" width="16" height="120"/><rect x="92" y="30" width="16" height="120"/><rect x="144" y="30" width="16" height="120"/></g><rect x="20" y="70" width="160" height="10" fill="#6f685e"/><path d="M0 150l40-30h20l-30 30z" fill="#e8590c"/>',
+ bill:'<rect width="200" height="150" fill="#7c6f60"/><rect x="55" y="15" width="90" height="125" fill="#fbf8f2" transform="rotate(-4 100 77)"/><g stroke="#9a948a" stroke-width="3"><path d="M68 40h60M68 54h46M68 68h60M68 82h38"/></g><path d="M68 108h60" stroke="#1d1b19" stroke-width="5"/>',
+ interior:'<rect width="200" height="150" fill="#efe7da"/><rect y="112" width="200" height="38" fill="#b48a5a"/><rect x="20" y="58" width="160" height="54" fill="#ffffff"/><g fill="#3d5a73"><rect x="24" y="62" width="36" height="46"/><rect x="64" y="62" width="36" height="46"/><rect x="104" y="62" width="36" height="46"/><rect x="144" y="62" width="32" height="46"/></g><rect x="20" y="16" width="100" height="30" fill="#3d5a73"/>'
+}[k]);
+
+const tasks=[
+ {c:'Daily',t:'Curing of 2nd floor slab, morning and evening',s:'S01',who:'Ramesh Yadav',st:'Done',due:'Today'},
+ {c:'Daily',t:'Unload and count 3 sand trucks, photo each',s:'S01',who:'Ramesh Yadav',st:'In progress',due:'Today'},
+ {c:'Daily',t:'Labour headcount vs biometric',s:'S04',who:'Vikram Singh',st:'Overdue',due:'Today'},
+ {c:'Daily',t:'Ceiling grid level check',s:'S05',who:'Pooja Sharma',st:'To do',due:'Today'},
+ {c:'Weekly',t:'Steel reconciliation: issued vs used',s:'S02',who:'Anil Verma',st:'In progress',due:'Sat'},
+ {c:'Weekly',t:'Client walkthrough, kitchen finish',s:'S03',who:'Neha Joshi',st:'To do',due:'Fri'},
+ {c:'Weekly',t:'Brickwork quality audit',s:'S07',who:'Anil Verma',st:'To do',due:'Sat'},
+ {c:'Monthly',t:'Running bill no. 6 to client',s:'S02',who:'Accounts',st:'In progress',due:'30 Dec'},
+ {c:'Monthly',t:'Vendor payment run',s:'All',who:'Accounts',st:'To do',due:'31 Dec'},
+ {c:'Monthly',t:'Site safety inspection',s:'S11',who:'Rahul Mishra',st:'Done',due:'10 Dec'},
+ {c:'Yearly',t:'Equipment insurance renewal',s:'All',who:'Admin',st:'To do',due:'15 Mar'},
+ {c:'Yearly',t:'Annual labour licence renewal',s:'All',who:'Admin',st:'Done',due:'1 Apr'}
+];
+
+const mats=[
+ {d:'Today 09:40',item:'Sand (Yamuna)',q:'3 trucks · 1,050 cft',from:'Balaji Sand Supply',to:'S01',veh:'UP70 AT 4471',dir:'In',ph:true,amt:31500},
+ {d:'Today 16:45',item:'Cement OPC 53',q:'120 bags',from:'Shree Traders',to:'S07',veh:'UP70 BT 2210',dir:'In',ph:true,amt:46800},
+ {d:'Today 12:10',item:'TMT steel 12mm',q:'1.8 t',from:'S02',to:'S09',veh:'Site tempo',dir:'Transfer',ph:true,amt:0},
+ {d:'Yesterday',item:'Plywood 18mm',q:'40 sheets',from:'Woodcraft Mart',to:'S03',veh:'UP70 CT 8812',dir:'In',ph:true,amt:88000},
+ {d:'Yesterday',item:'Bricks',q:'12,000 nos',from:'Kiln no. 4',to:'S07',veh:'Tractor ×4',dir:'In',ph:false,amt:96000},
+ {d:'Yesterday',item:'Gypsum board',q:'60 sheets',from:'Store',to:'S05',veh:'Site tempo',dir:'Out',ph:true,amt:0}
+];
+const stock=[['Cement (bags)',840,'S07, S02'],['Sand (cft)',4200,'S01, S02, S09'],['TMT steel (t)',14.5,'S02, S11'],['Bricks (nos)',38000,'S07, S04'],['Plywood (sheets)',96,'S03, S08'],['Diesel (L)',380,'S04, S11']];
+
+const exps=[
+ {d:'Today',s:'S04',cat:'Fuel',desc:'Diesel for JCB',amt:6400,by:'Vikram Singh',ph:true,geo:false,st:'Flagged'},
+ {d:'Today',s:'S01',cat:'Material',desc:'Sand, 3 trucks',amt:31500,by:'Ramesh Yadav',ph:true,geo:true,st:'Pending'},
+ {d:'Today',s:'S03',cat:'Misc',desc:'Hardware, hinges and handles',amt:4850,by:'Pooja Sharma',ph:true,geo:true,st:'Approved'},
+ {d:'Today',s:'S07',cat:'Petrol',desc:'Supervisor bike',amt:450,by:'Manoj Tiwari',ph:false,geo:true,st:'Flagged'},
+ {d:'Yesterday',s:'S02',cat:'Labour',desc:'Shuttering contractor advance',amt:25000,by:'Suresh Patel',ph:true,geo:true,st:'Pending'},
+ {d:'Yesterday',s:'S11',cat:'Equipment',desc:'Crane hire, 4 hrs',amt:9600,by:'Vikram Singh',ph:true,geo:true,st:'Approved'},
+ {d:'Yesterday',s:'S09',cat:'Fuel',desc:'Generator diesel',amt:2200,by:'Suresh Patel',ph:true,geo:true,st:'Approved'},
+ {d:'2 days ago',s:'S04',cat:'Fuel',desc:'Diesel for JCB',amt:6400,by:'Vikram Singh',ph:true,geo:true,st:'Duplicate?'}
+];
+const cats=[['Material',1840000],['Labour wages',1120000],['Subcontract',640000],['Fuel and petrol',96000],['Equipment hire',138000],['Misc and site',72000]];
+
+const labour=[
+ {n:'Raju Kumar',r:'Mason',s:'S01',in:'08:58',out:'—',src:'Biometric',w:850},
+ {n:'Sita Devi',r:'Helper',s:'S01',in:'09:01',out:'—',src:'Biometric',w:500},
+ {n:'Mohd. Arif',r:'Bar bender',s:'S02',in:'09:12',out:'—',src:'App selfie',w:900},
+ {n:'Dinesh Pal',r:'Carpenter',s:'S03',in:'09:30',out:'—',src:'Biometric',w:950},
+ {n:'Shankar Lal',r:'Helper',s:'S04',in:'—',out:'—',src:'Absent',w:500},
+ {n:'Babloo',r:'Electrician',s:'S05',in:'10:05',out:'—',src:'App selfie',w:1000},
+ {n:'Kamlesh',r:'Mason',s:'S07',in:'08:50',out:'—',src:'Biometric',w:850},
+ {n:'Anita',r:'Helper',s:'S07',in:'09:20',out:'—',src:'Late',w:500}
+];
+const staff=[
+ ['Anil Verma','Site engineer','S01, S02, S07, S12',65000,0,'Paid'],
+ ['Rahul Mishra','Site engineer','S04, S06, S09, S11',62000,5000,'Due 1 Jan'],
+ ['Neha Joshi','Interior designer','S03, S05, S08, S10',58000,0,'Due 1 Jan'],
+ ['Ramesh Yadav','Supervisor','S01, S06',32000,3000,'Due 1 Jan'],
+ ['Suresh Patel','Supervisor','S02, S09',30000,0,'Due 1 Jan'],
+ ['Pooja Sharma','Supervisor','S03, S05',30000,0,'Due 1 Jan'],
+ ['Vikram Singh','Supervisor','S04, S11',30000,8000,'Due 1 Jan'],
+ ['Manoj Tiwari','Supervisor','S07, S12',28000,0,'Due 1 Jan'],
+ ['Kavita Rao','Supervisor','S08, S10',28000,0,'Due 1 Jan']
+];
+
+const feed=[
+ ['16:45','Manoj Tiwari logged 120 cement bags at Sunrise School Block C','t-ok','Geo OK'],
+ ['15:30','Pooja Sharma uploaded 4 progress photos, Mehta Residence','t-ok','Geo OK'],
+ ['15:01','Ramesh Yadav resumed work after break, Shanti Nagar Villa','t-ok','On time'],
+ ['13:22','Diesel bill ₹6,400 at Highway Showroom taken 2.4 km from site','t-bad','Flagged'],
+ ['12:10','1.8 t steel transferred Green Park B → Gupta Duplex','t-st','Transfer'],
+ ['10:30','Highway Showroom: 8 of 27 labour absent','t-warn','Attendance'],
+ ['09:40','Sand truck 1 of 3 unloaded at Shanti Nagar Villa','t-ok','Geo OK']
+];
+
+const roles={
+ Admin:['overview','sites','diary','tasks','materials','expenses','attendance','payroll','accounts','reports','team'],
+ Engineer:['overview','sites','diary','tasks','materials','expenses','attendance','reports'],
+ Supervisor:['app','diary','tasks','materials','expenses','attendance']
+};
+const pages={
+ overview:['Overview','All sites at a glance, today'],
+ app:['Supervisor screens','What a supervisor sees in their phone browser'],
+ sites:['Sites','Every construction and interior project'],
+ diary:['Photo diary','Geo-tagged, time-stamped site proof'],
+ tasks:['Tasks','Daily, weekly, monthly and yearly work'],
+ materials:['Materials','Where material comes from and where it goes'],
+ expenses:['Expenses','Every rupee with a bill photo and location'],
+ attendance:['Labour and attendance','Site-wise attendance from biometric and app'],
+ payroll:['Salaries and wages','Staff salaries, labour wages and advances'],
+ accounts:['Accounts','Client receipts, vendor payables, site profit'],
+ reports:['Reports','Weekly and monthly owner reports'],
+ team:['Team and roles','Who can see and do what']
+};
+const nav=[['grp','Operate'],['overview','Overview'],['app','Supervisor screens'],['sites','Sites'],['diary','Photo diary'],['tasks','Tasks'],['grp','Track'],['materials','Materials'],['expenses','Expenses',3],['attendance','Labour and attendance'],['grp','Money'],['payroll','Salaries and wages'],['accounts','Accounts'],['reports','Reports'],['grp','Settings'],['team','Team and roles']];
+
+let role='Admin',siteSel=null,taskCat='All',expF='All';
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+role=load('sl-role')||'Admin';if(!roles[role])role='Admin';
+
+const tagFor=s=>({'Done':'t-ok','Approved':'t-ok','In progress':'t-st','Pending':'t-warn','To do':'t-n','Overdue':'t-bad','Flagged':'t-bad','Duplicate?':'t-bad'}[s]||'t-n');
+const bar=(p,c='')=>`<div class="bar"><i class="${c}" style="width:${Math.min(p,100)}%"></i></div>`;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2400)};
+
+const photoCard=p=>`<div class="photo"><div class="img"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scene(p.scene)}</svg><div class="stamp">${p.d} ${p.t} · ${p.g}<br>${esc(sname(p.site))}</div></div><div class="meta"><b>${esc(p.kind)}</b>${esc(p.by)} <span class="tag ${p.ok?'t-ok':'t-bad'}">${p.ok?'Inside site boundary':'2.4 km from site'}</span></div></div>`;
+
+const V={
+overview(){
+ const tot=sites.reduce((a,s)=>a+s.spent,0),lab=sites.reduce((a,s)=>a+s.lab,0),pr=sites.reduce((a,s)=>a+s.present,0);
+ return `<div class="kpis">
+ <div class="kpi"><span>Active sites</span><b>12</b><small>8 construction · 4 interior</small></div>
+ <div class="kpi"><span>Labour on site now</span><b>${pr} / ${lab}</b><small>${Math.round(pr/lab*100)}% present</small></div>
+ <div class="kpi"><span>Spent this month</span><b>${inr(3906000)}</b><small>Across all sites</small></div>
+ <div class="kpi hot"><span>Needs your approval</span><b>6</b><small>3 expenses flagged</small></div></div>
+ <div class="grid2"><div class="card"><h2>Site progress <small>work done vs budget used</small></h2>
+ ${sites.map(s=>{const u=Math.round(s.spent/s.budget*100);return `<div class="row"><a href="#sites" data-site="${s.id}" style="color:inherit;font-weight:600;text-decoration:none">${esc(s.name)}</a><div>${bar(s.prog)}<div style="height:4px"></div>${bar(u,u-s.prog>15?'r':'a')}</div><span class="num">${s.prog}%</span></div>`}).join('')}
+ <p class="note">Grey-blue bar: work completed. Orange bar: budget used. Red when spending runs more than 15 points ahead of progress.</p></div>
+ <div><div class="card"><h2>Live activity <small>today</small></h2><ul class="feed">${feed.map(f=>`<li><time>${f[0]}</time><div>${esc(f[1])} <span class="tag ${f[2]}">${f[3]}</span></div></li>`).join('')}</ul></div>
+ <div class="card"><h2>Leak alerts</h2><ul class="feed">
+ <li><time>Fuel</time><div>Highway Showroom diesel up 38% vs 4-week average</div></li>
+ <li><time>Bill</time><div>Same ₹6,400 diesel bill submitted twice in 2 days</div></li>
+ <li><time>Stock</time><div>Green Park B: 0.6 t steel issued but not used in BOQ</div></li>
+ <li><time>Labour</time><div>Highway Showroom paid 27, only 19 present</div></li></ul></div></div></div>`;
+},
+app(){
+ return `<div class="split"><div><div class="card"><h2>How a supervisor's day is recorded</h2>
+ <div class="flow"><span>9:00 Start-of-day selfie</span><i>→</i><span>Labour headcount</span><i>→</i><span>Material arrivals with photo</span><i>→</i><span>Expenses with bill photo</span><i>→</i><span>Break and resume photos</span><i>→</i><span>Progress photos</span><i>→</i><span>End-of-day report</span></div>
+ <p>Every button opens the live camera in the browser. The photo is stamped with time, GPS coordinates and site name, and checked against the site's boundary. A photo from the gallery or from outside the boundary is flagged for the engineer.</p></div>
+ <div class="card"><h2>Today at Shanti Nagar Villa <small>Ramesh Yadav</small></h2><div class="grid3">${photos.filter(p=>p.site==='S01').map(photoCard).join('')}</div></div></div>
+ <div class="phone" aria-label="Supervisor screens on a phone"><div class="bar0"><span>9:41</span><span>siteledger · GPS on</span></div><div class="pc">
+ <h4>Shanti Nagar Villa</h4><p class="note" style="margin:0">Inside site boundary · Day started 09:02</p>
+ <div class="kpis" style="grid-template-columns:1fr 1fr;gap:8px;margin:12px 0"><div class="kpi" style="padding:10px"><span>Labour</span><b style="font-size:22px">31/34</b></div><div class="kpi" style="padding:10px"><span>Spent today</span><b style="font-size:22px">₹31.5k</b></div></div>
+ <button class="big o" data-add="Photo update">Take progress photo</button>
+ <button class="big g" data-add="Material in / out">Material arrived</button>
+ <button class="big g" data-add="Expense">Add expense with bill</button>
+ <button class="big g" data-add="Break / resume">Start break</button>
+ <button class="big g" data-add="Labour attendance">Mark labour</button>
+ <p class="note">Tasks today: 2 of 3 done</p></div></div></div>`;
+},
+sites(){
+ if(siteSel){const s=sites.find(x=>x.id===siteSel);const u=Math.round(s.spent/s.budget*100);
+ return `<button class="btn" id="back">← All sites</button><h2 style="font-size:28px;margin:14px 0 2px">${esc(s.name)}</h2><p class="note" style="margin:0 0 16px">${s.type} · ${esc(s.loc)} · Supervisor ${esc(s.sup)} · Engineer ${esc(s.eng)}</p>
+ <div class="kpis"><div class="kpi"><span>Progress</span><b>${s.prog}%</b><small>${esc(s.stage)}</small></div><div class="kpi"><span>Budget</span><b>${inr(s.budget)}</b></div><div class="kpi ${u-s.prog>15?'hot':''}"><span>Spent</span><b>${inr(s.spent)}</b><small>${u}% of budget</small></div><div class="kpi"><span>Labour today</span><b>${s.present}/${s.lab}</b></div></div>
+ <div class="grid2"><div class="card"><h2>Latest photos</h2><div class="grid3">${(photos.filter(p=>p.site===s.id).length?photos.filter(p=>p.site===s.id):photos.slice(0,2)).map(photoCard).join('')}</div></div>
+ <div><div class="card"><h2>Open tasks</h2><ul class="feed">${tasks.filter(t=>t.s===s.id||t.s==='All').map(t=>`<li><time>${t.c}</time><div>${esc(t.t)} <span class="tag ${tagFor(t.st)}">${t.st}</span></div></li>`).join('')}</ul></div>
+ <div class="card"><h2>Expenses</h2><ul class="feed">${exps.filter(e=>e.s===s.id).map(e=>`<li><time>${e.cat}</time><div>${esc(e.desc)}, ${inr(e.amt)} <span class="tag ${tagFor(e.st)}">${e.st}</span></div></li>`).join('')||'<li><time></time><div>No expenses this week</div></li>'}</ul></div></div></div>`}
+ return `<div class="tools" style="margin-bottom:14px"><select id="sType" aria-label="Site type"><option>All types</option><option>Construction</option><option>Interior</option></select><input type="text" id="sQ" placeholder="Search sites" aria-label="Search sites"><button class="btn p" data-add="New site">+ Add site</button></div>
+ <div class="card scroll"><table class="stack" id="sTable"><thead><tr><th>Site</th><th>Type</th><th>Stage</th><th>Progress</th><th class="num">Budget</th><th class="num">Spent</th><th>Supervisor</th><th>Labour</th></tr></thead><tbody></tbody></table></div>`;
+},
+diary(){
+ return `<div class="subtabs" id="dF"><button class="on">All sites</button><button>Flagged only</button></div><div class="grid3" id="dG">${photos.map(photoCard).join('')}</div>
+ <div class="card" style="margin-top:18px"><h2>Why photos can be trusted</h2><div class="flow"><span>In-app camera only</span><i>+</i><span>Server time, not phone time</span><i>+</i><span>GPS inside site boundary</span><i>+</i><span>Watermark burnt into image</span><i>=</i><span>Proof the admin can rely on</span></div></div>`;
+},
+tasks(){
+ const cs=['All','Daily','Weekly','Monthly','Yearly'];const list=tasks.filter(t=>taskCat==='All'||t.c===taskCat);
+ return `<div class="subtabs" id="tF">${cs.map(c=>`<button class="${c===taskCat?'on':''}">${c}</button>`).join('')}<button class="btn p" data-add="Task" style="margin-left:auto">+ New task</button></div>
+ <div class="kan">${['To do','In progress','Overdue','Done'].map(st=>`<div class="col"><h3>${st}<span class="tag ${tagFor(st)}">${list.filter(t=>t.st===st).length}</span></h3>${list.filter(t=>t.st===st).map(t=>`<div class="task"><b>${esc(t.t)}</b><div class="m"><span class="tag t-n">${t.c}</span>${t.s==='All'?'All sites':esc(sname(t.s))} · ${esc(t.who)} · due ${t.due}</div></div>`).join('')}</div>`).join('')}</div>
+ <p class="note">Admin and engineers create and assign tasks. Supervisors close a task by attaching a geo-tagged photo; the engineer verifies it.</p>`;
+},
+materials(){
+ return `<div class="kpis">${stock.map(s=>`<div class="kpi"><span>${s[0]}</span><b>${s[1].toLocaleString('en-IN')}</b><small>Held at ${s[2]}</small></div>`).join('')}</div>
+ <div class="card"><h2>Movements <small>in, out and site-to-site transfers</small><button class="btn p" data-add="Material in / out">+ Record movement</button></h2><div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Item</th><th>Quantity</th><th>From</th><th>To</th><th>Vehicle</th><th>Type</th><th>Photo</th><th class="num">Value</th></tr></thead><tbody>
+ ${mats.map(m=>`<tr><td>${m.d}</td><td><b>${esc(m.item)}</b></td><td>${esc(m.q)}</td><td>${esc(m.from.startsWith('S')&&m.from.length===3?sname(m.from):m.from)}</td><td>${esc(m.to.length===3?sname(m.to):m.to)}</td><td>${esc(m.veh)}</td><td><span class="tag ${m.dir==='In'?'t-ok':m.dir==='Out'?'t-n':'t-st'}">${m.dir}</span></td><td>${m.ph?'<span class="tag t-ok">Attached</span>':'<span class="tag t-bad">Missing</span>'}</td><td class="num">${m.amt?inr(m.amt):'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+},
+expenses(){
+ const f=['All','Pending','Flagged','Approved'];const list=exps.filter(e=>expF==='All'||e.st===expF||(expF==='Flagged'&&e.st==='Duplicate?'));
+ return `<div class="grid2"><div class="card"><h2>This month by category <small>all sites</small></h2>${cats.map(c=>`<div class="row"><span>${c[0]}</span>${bar(c[1]/cats[0][1]*100,c[0].startsWith('Fuel')?'a':'')}<span class="num" style="font-size:13px">${inr(c[1])}</span></div>`).join('')}</div>
+ <div class="card"><h2>Approval rules</h2><ul class="feed"><li><time>₹0–5k</time><div>Engineer approves</div></li><li><time>₹5k+</time><div>Admin approves</div></li><li><time>Auto</time><div>Flag if no bill photo, outside site boundary, or same amount and vendor within 7 days</div></li></ul></div></div>
+ <div class="subtabs" id="eF">${f.map(x=>`<button class="${x===expF?'on':''}">${x}</button>`).join('')}<button class="btn p" data-add="Expense" style="margin-left:auto">+ Add expense</button></div>
+ <div class="card scroll"><table class="stack"><thead><tr><th>When</th><th>Site</th><th>Category</th><th>Details</th><th>By</th><th>Bill photo</th><th>Location</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>
+ ${list.map(e=>{const i=exps.indexOf(e);return `<tr><td>${e.d}</td><td>${esc(sname(e.s))}</td><td>${e.cat}</td><td>${esc(e.desc)}</td><td>${esc(e.by)}</td><td>${e.ph?'<span class="tag t-ok">Yes</span>':'<span class="tag t-bad">No</span>'}</td><td>${e.geo?'<span class="tag t-ok">On site</span>':'<span class="tag t-bad">Off site</span>'}</td><td class="num">${inr(e.amt)}</td><td><span class="tag ${tagFor(e.st)}">${e.st}</span></td><td>${e.st==='Approved'||role==='Supervisor'?'':`<button class="btn" data-ap="${i}">Approve</button>`}</td></tr>`}).join('')}</tbody></table></div>`;
+},
+attendance(){
+ return `<div class="kpis"><div class="kpi"><span>Present now</span><b>246</b><small>of 277 on roll</small></div><div class="kpi"><span>Via biometric</span><b>211</b></div><div class="kpi"><span>Via app selfie</span><b>35</b><small>Sites without a machine</small></div><div class="kpi hot"><span>Absent</span><b>31</b></div></div>
+ <div class="grid2"><div class="card"><h2>Site-wise attendance</h2>${sites.map(s=>`<div class="row"><span>${esc(s.name)}</span>${bar(s.present/s.lab*100,s.present/s.lab<.8?'r':'')}<span class="num">${s.present}/${s.lab}</span></div>`).join('')}</div>
+ <div class="card scroll"><h2>Labour register <small>today</small><button class="btn p" data-add="Labour attendance">+ Mark</button></h2><table class="stack"><thead><tr><th>Name</th><th>Trade</th><th>Site</th><th>In</th><th>Source</th><th class="num">Day wage</th></tr></thead><tbody>
+ ${labour.map(l=>`<tr><td><b>${esc(l.n)}</b></td><td>${l.r}</td><td>${esc(sname(l.s))}</td><td>${l.in}</td><td><span class="tag ${l.src==='Absent'?'t-bad':l.src==='Late'?'t-warn':l.src==='Biometric'?'t-n':'t-st'}">${l.src}</span></td><td class="num">${inr(l.w)}</td></tr>`).join('')}</tbody></table></div></div>`;
+},
+payroll(){
+ return `<div class="kpis"><div class="kpi"><span>Staff salaries, Dec</span><b>${inr(363000)}</b><small>9 staff</small></div><div class="kpi"><span>Labour wages, this week</span><b>${inr(1012000)}</b><small>From attendance days</small></div><div class="kpi"><span>Advances outstanding</span><b>${inr(16000)}</b></div><div class="kpi hot"><span>Payday</span><b>1 Jan</b></div></div>
+ <div class="card scroll"><h2>Staff salaries</h2><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Sites</th><th class="num">Monthly</th><th class="num">Advance</th><th class="num">Net pay</th><th>Status</th></tr></thead><tbody>
+ ${staff.map(s=>`<tr><td><b>${s[0]}</b></td><td>${s[1]}</td><td>${s[2]}</td><td class="num">${inr(s[3])}</td><td class="num">${s[4]?inr(s[4]):'—'}</td><td class="num">${inr(s[3]-s[4])}</td><td><span class="tag ${s[5]==='Paid'?'t-ok':'t-warn'}">${s[5]}</span></td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h2>How labour wages are calculated</h2><div class="flow"><span>Days present (biometric + app)</span><i>×</i><span>Day wage by trade</span><i>+</i><span>Overtime hours</span><i>−</i><span>Advances</span><i>=</i><span>Weekly payout per site</span></div></div>`;
+},
+accounts(){
+ const pl=sites.slice(0,8).map(s=>({n:s.name,rec:Math.round(s.budget*1.18*s.prog/100),sp:s.spent}));
+ return `<div class="kpis"><div class="kpi"><span>Received from clients, Dec</span><b>${inr(5240000)}</b></div><div class="kpi"><span>Paid to vendors, Dec</span><b>${inr(3180000)}</b></div><div class="kpi hot"><span>Client dues pending</span><b>${inr(2860000)}</b><small>4 running bills</small></div><div class="kpi"><span>Vendor payables</span><b>${inr(1420000)}</b><small>11 vendors</small></div></div>
+ <div class="card scroll"><h2>Site-wise position <small>billed to client vs spent</small></h2><table class="stack"><thead><tr><th>Site</th><th class="num">Billed</th><th class="num">Spent</th><th class="num">Margin</th><th>Margin %</th></tr></thead><tbody>
+ ${pl.map(p=>{const m=p.rec-p.sp,pc=Math.round(m/p.rec*100);return `<tr><td><b>${esc(p.n)}</b></td><td class="num">${inr(p.rec)}</td><td class="num">${inr(p.sp)}</td><td class="num" style="color:${m<0?'var(--bad)':'inherit'}">${m<0?'−':''}${inr(Math.abs(m))}</td><td style="min-width:120px">${bar(Math.max(pc,0)*2,m<0?'r':'')}<span style="font-size:13px">${pc}%</span></td></tr>`}).join('')}</tbody></table></div>
+ <div class="card"><h2>Ledgers included</h2><div class="flow"><span>Client receipts and running bills</span><span>Vendor bills and payments</span><span>Petty cash per supervisor</span><span>GST input and output</span><span>Bank and cash book</span></div></div>`;
+},
+reports(){
+ return `<div class="subtabs" id="rF"><button class="on">Weekly · 7–13 Dec</button><button>Monthly · November</button><button class="btn" id="cp" style="margin-left:auto">Copy summary</button></div>
+ <div class="card report"><h3>12 sites, 3 behind plan, ₹9.4 L spent this week</h3><p class="note" style="margin:0 0 14px">Sent every Monday 9:00 to the owner on WhatsApp and email</p>
+ <div class="row"><span>Highway Showroom</span>${bar(23)}<span class="num">23%</span></div><div class="row"><span>Green Park B</span>${bar(42)}<span class="num">42%</span></div><div class="row"><span>Sunrise School C</span>${bar(35)}<span class="num">35%</span></div>
+ <ul><li>Riverside Bungalow is 91% done and has used 99.7% of budget. Final painting needs ₹1.2 L more.</li><li>Highway Showroom labour attendance averaged 70%; foundation slipped 6 days.</li><li>Fuel spend up 38% at Highway Showroom; one duplicate diesel bill rejected.</li><li>Sand received: 9 trucks; cement: 360 bags; steel transferred between sites: 1.8 t.</li><li>Client collections ₹14.5 L; ₹28.6 L still due on 4 running bills.</li></ul>
+ <p class="note">Sections in every report: progress by site, spend vs budget, material in and out, labour days and wages, flagged entries, collections and dues, next week's tasks.</p></div>`;
+},
+team(){
+ const P=[['See all sites',1,1,0,1],['Add or edit sites',1,0,0,0],['Create tasks',1,1,0,0],['Upload photos, material, expenses',1,1,1,0],['Approve expenses under ₹5k',1,1,0,0],['Approve expenses over ₹5k',1,0,0,0],['Attendance',1,1,1,0],['Salaries and accounts',1,0,0,1],['Reports',1,1,0,1]];
+ return `<div class="card scroll"><h2>Permissions <small>green: allowed · amber: own sites only</small></h2><table class="perm"><thead><tr><th style="text-align:left">Action</th><th>Admin</th><th>Engineer</th><th>Supervisor</th><th>Accountant</th></tr></thead><tbody>
+ ${P.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((v,i)=>`<td><span class="dot ${v?(i===1&&r[0]!=='See all sites'||i===2?'v':''):'no'}" aria-label="${v?'Allowed':'Not allowed'}"></span></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="grid3">${[['Admin','Owner and office. Sees everything, sets budgets, approves large expenses, runs payroll.'],['Engineer','Oversees 3–4 sites. Creates tasks, checks supervisor work, approves small expenses.'],['Supervisor','One or two sites. Uses the system in a phone browser all day: start, photos, material, expenses, labour.'],['Accountant','Bills, vendor payments, salaries and ledgers. No site editing.']].map(r=>`<div class="card"><h2>${r[0]}</h2><p style="margin:0">${r[1]}</p></div>`).join('')}</div>`;
+}
+};
+
+const forms={
+ 'Photo update':['Site','Caption','Photo (live camera)'],
+ 'Material in / out':['Site','Item','Quantity','From (vendor or site)','Vehicle number','Photo of load (live camera)'],
+ 'Expense':['Site','Category','Amount (₹)','Paid to','Bill photo (live camera)'],
+ 'Break / resume':['Site','Selfie (live camera)'],
+ 'Labour attendance':['Site','Labour name','Selfie or biometric ID'],
+ 'Task':['Site','Task','Type (daily, weekly, monthly, yearly)','Assign to','Due date'],
+ 'New site':['Site name','Type (construction or interior)','Address','Budget (₹)','Supervisor','Engineer','Site boundary (drop pin, radius)']
+};
+
+function sitesTable(){
+ const tb=$('#sTable tbody');if(!tb)return;const ty=$('#sType').value,q=$('#sQ').value.toLowerCase();
+ tb.innerHTML=sites.filter(s=>(ty==='All types'||s.type===ty)&&s.name.toLowerCase().includes(q)).map(s=>`<tr class="click" data-site="${s.id}" tabindex="0"><td><b>${esc(s.name)}</b><br><span class="note">${esc(s.loc)}</span></td><td><span class="tag ${s.type==='Interior'?'t-st':'t-n'}">${s.type}</span></td><td>${esc(s.stage)}</td><td style="min-width:110px">${bar(s.prog)}<span style="font-size:13px">${s.prog}%</span></td><td class="num">${inr(s.budget)}</td><td class="num">${inr(s.spent)}</td><td>${esc(s.sup)}</td><td>${s.present}/${s.lab}</td></tr>`).join('');
+}
+
+function render(){
+ let pg=location.hash.slice(1);
+ if(!roles[role].includes(pg))pg=roles[role][0];
+ $('#nav').innerHTML=nav.filter(n=>n[0]==='grp'||roles[role].includes(n[0])).filter((n,i,a)=>!(n[0]==='grp'&&(!a[i+1]||a[i+1][0]==='grp'))).map(n=>n[0]==='grp'?`<div class="grp">${n[1]}</div>`:`<a href="#${n[0]}" class="${n[0]===pg?'on':''}">${n[1]}${n[2]?`<span class="n">${n[2]}</span>`:''}</a>`).join('');
+ $('#roles').innerHTML=Object.keys(roles).map(r=>`<button class="${r===role?'on':''}" data-role="${r}">${r}</button>`).join('');
+ $('#title').textContent=pages[pg][0];$('#sub').textContent=pages[pg][1]+' · viewing as '+role;
+ $('#view').innerHTML=V[pg]();
+ sitesTable();
+ $('#side').classList.remove('open');
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const r=t.closest('[data-role]');if(r){role=r.dataset.role;store('sl-role',role);render();return}
+ const st=t.closest('[data-site]');if(st){siteSel=st.dataset.site;if(location.hash!=='#sites'){e.preventDefault();location.hash='sites'}else{e.preventDefault();render()}return}
+ if(t.id==='back'){siteSel=null;render();return}
+ const ad=t.closest('[data-add]');if(ad){openModal(ad.dataset.add);return}
+ const ap=t.closest('[data-ap]');if(ap){exps[+ap.dataset.ap].st='Approved';toast('Expense approved and logged to accounts');render();return}
+ if(t.closest('#tF button')){taskCat=t.textContent;render();return}
+ if(t.closest('#eF button')&&!t.dataset.add){expF=t.textContent;render();return}
+ if(t.closest('#dF button')){const fl=t.textContent.startsWith('Flagged');$('#dF .on').classList.remove('on');t.classList.add('on');$('#dG').innerHTML=photos.filter(p=>!fl||!p.ok).map(photoCard).join('');return}
+ if(t.closest('#rF button')&&t.id!=='cp'){$('#rF .on')?.classList.remove('on');t.classList.add('on');return}
+ if(t.id==='cp'){navigator.clipboard?.writeText($('.report').innerText).then(()=>toast('Report summary copied'),()=>toast('Copy not allowed here'));return}
+ if(t.id==='addBtn'){openModal(role==='Supervisor'?'Photo update':'Expense');return}
+ if(t.id==='mCancel'||t.id==='modal'){$('#modal').classList.remove('on');return}
+ if(t.id==='mSave'){$('#modal').classList.remove('on');toast($('#mType').value+' saved with time and GPS stamp');return}
+ if(t.id==='menuBtn'){$('#side').classList.toggle('open');return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-site]'))e.target.click();if(e.key==='Escape')$('#modal').classList.remove('on')});
+document.addEventListener('input',e=>{if(e.target.id==='sQ'||e.target.id==='sType')sitesTable()});
+function fields(k){$('#mFields').innerHTML=forms[k].map((f,i)=>f==='Site'?`<label for="f${i}">Site</label><select id="f${i}">${sites.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select>`:/camera|pin/.test(f)?`<label>${f}</label><div class="drop">${/pin/.test(f)?'Map pin with 150 m boundary':'Opens camera · time and GPS stamped on capture'}</div>`:`<label for="f${i}">${f}</label><input type="text" id="f${i}">`).join('')}
+function openModal(k){const s=$('#mType');s.innerHTML=Object.keys(forms).map(x=>`<option ${x===k?'selected':''}>${x}</option>`).join('');fields(k);$('#modal').classList.add('on');s.focus()}
+$('#mType').addEventListener('change',e=>fields(e.target.value));
+window.addEventListener('hashchange',()=>{if(location.hash!=='#sites')siteSel=null;render()});
+render();
+}
+</script>
+</body>
+</html>
